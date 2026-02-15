@@ -18,7 +18,7 @@ WHERE name NOT LIKE '% %';
 
 --5. Название треков, в котоых есть слово "мой" или "my".
 SELECT name FROM track
-WHERE name LIKE '%my%' OR name LIKE '%мой%';
+WHERE name ~* '\mmy\M' OR name ~* '\mмой\M';
 
 
 
@@ -32,13 +32,10 @@ GROUP BY g.name
 ORDER BY number_of_artists DESC;
 
 --2. Количество треков, вошедших в альбомы 2019-2020 годов.
-SELECT a.name,
-	COUNT(DISTINCT t.track_id) AS number_of_tracks
+SELECT COUNT(DISTINCT t.track_id) AS number_of_tracks
 FROM albom AS a
 JOIN track AS t ON a.albom_id = t.albom_id
-WHERE year_albom = 2019 OR year_albom = 2020
-GROUP BY a.name
-ORDER BY number_of_tracks DESC;
+WHERE year_albom BETWEEN 2019 AND 2020;
 
 --3. Средняя продолжительность треков в каждом альбоме.
 SELECT a.name AS album_title,
@@ -51,7 +48,9 @@ ORDER BY average_track_duration DESC;
 --4. Все исполнители, не выпустившие альбомы в 2020 году.
 SELECT ar.name FROM artist AS ar
 WHERE ar.artist_id NOT IN (
-	SELECT DISTINCT a.albom_id FROM albom AS a
+	SELECT ar.artist_id FROM artist AS ar
+	JOIN albom_artist AS aa ON ar.artist_id = aa.artist_id 
+	JOIN albom AS a ON aa.albom_id = a.albom_id
 	WHERE a.year_albom = 2020
 	)
 ORDER BY ar.name;
